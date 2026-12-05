@@ -438,6 +438,11 @@
   .expiry b{color:var(--amber)}
   .expired-box{margin-top:16px;background:rgba(232,161,58,.1);border:1px solid rgba(232,161,58,.4);border-radius:14px;padding:16px;text-align:center}
   .pay-help{max-width:460px;margin:16px auto 0;font-size:12.5px;color:var(--frost-dim);text-align:center}
+  .card-alt{margin-top:16px}
+  .ca-or{display:flex;align-items:center;gap:12px;color:var(--frost-dim);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:12px}
+  .ca-or::before,.ca-or::after{content:"";flex:1;height:1px;background:var(--line)}
+  #payCardBtn svg{width:20px;height:20px}
+  .ca-note{font-size:12.5px;color:var(--frost);margin-top:10px;text-align:center;line-height:1.5}
 
   .ticket .qr{width:104px;height:104px}
   .ticket .qr svg{width:100%;height:100%;display:block}
@@ -850,7 +855,7 @@
         <h2>Three steps to Christmas memories</h2>
         <p class="sub">Everything is handled online, so your family has its own time with Santa.</p>
         <div class="steps3 how3">
-          <div class="howcard"><div class="num">01 · BOOK</div><h3>Pick a date &amp; time slot</h3><p>Choose any day from 10 December to 3 January and a time slot, tell us who's coming, add a gift package if you'd like, and pay by bank transfer. If a day is fully booked, join its waiting list.</p></div>
+          <div class="howcard"><div class="num">01 · BOOK</div><h3>Pick a date &amp; time slot</h3><p>Choose any day from 10 December to 3 January and a time slot, tell us who's coming, add a gift package if you'd like, and pay by bank transfer or card. If a day is fully booked, join its waiting list.</p></div>
           <div class="howcard"><div class="num">02 · ARRIVE</div><h3>Come 15 minutes early</h3><p>Show your booking confirmation or reference at check-in. Children write their letter to Santa while they wait — we provide everything.</p></div>
           <div class="howcard"><div class="num">03 · MEET SANTA</div><h3>Your moment with Santa</h3><p>Meet Santa in his grotto and capture the moment. If you added a gift package, it's ready for your child on the day. Then explore Christmas gifts and toys in store.</p></div>
         </div>
@@ -891,7 +896,7 @@
           <details><summary>How many adults can come?</summary><div class="fa">Up to two parents or guardians are included with every booking. Additional adults are <span id="faqAdult">₦15,000</span> each.</div></details>
           <details><summary>Are gifts included?</summary><div class="fa">The Santa Experience itself does not include a gift. You can add an optional Santa Gift Package for each child — Bronze, Silver or Gold — or choose Diamond and pick your gifts on auldontoys.com after booking.</div></details>
           <details><summary>Can we take photos?</summary><div class="fa">Yes — bring your phone or camera to capture the moments inside the grotto. We’ll ask your photo-consent preference when you book.</div></details>
-          <details><summary>How do we pay?</summary><div class="fa">In Naira by bank transfer from any Nigerian bank app. You’ll get the account details right after booking, and your slot is held while you pay.</div></details>
+          <details><summary>How do we pay?</summary><div class="fa">In Naira, whichever suits you: by bank transfer from any Nigerian bank app (you’ll get the account details right after booking), or by card or USSD on Flutterwave’s secure checkout page. The price is the same either way, and your slot is held while you pay.</div></details>
           <details><summary>Can we change or cancel?</summary><div class="fa">Tickets are non-refundable, but can be moved to another date or time slot subject to availability — call or WhatsApp <b>0810 002 5985</b> with your booking reference.</div></details>
           <details><summary>Where is the grotto?</summary><div class="fa"><b id="faqVenue">Auldon Toys Experience Center</b><br><span id="faqAddr"></span><br><a id="faqMaps" href="#" target="_blank" rel="noopener">Open in Google Maps</a></div></details>
         </div>
@@ -903,7 +908,7 @@
         <div class="band" id="band">
           <div>
             <h2>Ready to make their Christmas?</h2>
-            <p id="bandAvail">Time slots fill up fast. Reserve yours now and pay in Naira by bank transfer from any Nigerian bank app.</p>
+            <p id="bandAvail">Time slots fill up fast. Reserve yours now and pay in Naira by bank transfer or card.</p>
           </div>
           <div class="band-cta"><button class="btn btn-gold" id="bandBtn">Start booking →</button></div>
         </div>
@@ -942,6 +947,7 @@
         <li>Each booking is a private 10-minute visit at the time slot you choose. Please arrive 15 minutes before your slot and present your booking confirmation or reference. Late arrival may affect your experience.</li>
         <li>The Santa Experience does not include a gift. Only bookings that include a Santa Gift Package receive a gift. Package pictures show the packages currently in stock.</li>
         <li>Early-bird prices apply only while the offer is running and are fixed at the time you book.</li>
+        <li>You can pay by bank transfer, or by card or USSD on Flutterwave’s secure checkout page. Card details go straight to Flutterwave — we never see or store them — and the price is the same either way.</li>
         <li>Your slot is held for <span class="js-paywin">20</span> minutes while you pay. If your transfer arrives after that, we still match it to your booking: you keep the slot if it's still free; if not, we'll contact you to move your visit or refund you in full.</li>
         <li>Tickets are non-refundable, but can be moved to another date or time slot subject to availability — call or WhatsApp 0810 002 5985 with your booking reference.</li>
       </ul>
@@ -999,6 +1005,11 @@
           <div class="waiting" id="waitingBox"><span class="pulse"></span><div><b>Watching for your transfer…</b><span id="waitingSub">This usually takes under a minute.</span></div></div>
           <div class="expired-box" id="expiredBox" hidden><b id="expiredTitle">Your slot hold has ended.</b><p id="expiredText" style="color:var(--frost);font-size:13px;margin-top:6px">If you haven't paid, nothing has been taken — start again for a fresh account. Already sent the money? Don't worry: we'll still match it to your booking reference, keep your slot if it's free, or contact you to move your visit or refund you. Watch your email.</p><button class="btn btn-gold" id="restartBtn" style="margin-top:12px">Start again</button></div>
           <div class="expiry" id="payExpiry">Account valid for <b>—</b></div>
+          <div class="card-alt" id="cardAlt" hidden>
+            <div class="ca-or"><span>or</span></div>
+            <button type="button" class="btn btn-ghost btn-block" id="payCardBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Pay by card or USSD instead</button>
+            <p class="ca-note">You'll pay on Flutterwave's secure checkout page — we never see your card details — then come straight back to your ticket. Same price, no extra charges.</p>
+          </div>
         </div>
       </div>
       <p class="pay-help">Already transferred but nothing happened? Transfers can take a few minutes to reach us. Keep this page open or WhatsApp <a href="https://wa.me/2348100025985" style="color:var(--gold-soft)">+234 810 002 5985</a> with your reference.</p>
@@ -1119,7 +1130,7 @@
   var S=freshState();
   var STEPS=["date","register","review"];
   var STEP_NAMES={location:"Choose your grotto",date:"Date & time",time:"Pick a time",register:"Who's visiting?",gift:"Santa Gift Package",review:"Review & pay"};
-  var CTA_LABEL={location:"Choose this grotto",date:"Continue",time:"Choose this time",register:"Review booking",review:"Pay by bank transfer"};
+  var CTA_LABEL={location:"Choose this grotto",date:"Continue",time:"Choose this time",register:"Review booking",review:"Continue to payment"};
   var cur=0, pollTimer=null, expiryTimer=null, currentRef=null, dayFull=false;
 
   /* ---------- helpers ---------- */
@@ -1167,9 +1178,9 @@
         if(band){
           if(full||few){
             var parts=[];if(full)parts.push(full+" date"+(full>1?"s":"")+" already fully booked");if(few)parts.push(few+" more filling fast");
-            band.innerHTML='<b style="color:var(--snow)">Booking is live.</b> '+parts.join(" · ")+". Reserve your slot and pay in Naira by bank transfer.";
+            band.innerHTML='<b style="color:var(--snow)">Booking is live.</b> '+parts.join(" · ")+". Reserve your slot and pay in Naira by bank transfer or card.";
           }else if(open){
-            band.innerHTML='<b style="color:var(--snow)">Booking is live.</b> All '+open+" dates are open right now — the most popular Sundays go first. Reserve your slot and pay in Naira by bank transfer.";
+            band.innerHTML='<b style="color:var(--snow)">Booking is live.</b> All '+open+" dates are open right now — the most popular Sundays go first. Reserve your slot and pay in Naira by bank transfer or card.";
           }
         }
         var chip=$("#chipAvail");
@@ -1532,7 +1543,7 @@
   }
   function renderReview(){
     var el=$("#pane-review");
-    el.innerHTML='<h2>Almost there — review your visit</h2><p class="hint">Check the details, then pay by bank transfer to secure your time slot.</p><div class="summary" id="summaryBox"><div class="skel" style="min-height:220px"></div></div>';
+    el.innerHTML='<h2>Almost there — review your visit</h2><p class="hint">Check the details, then pay by bank transfer or card to secure your time slot.</p><div class="summary" id="summaryBox"><div class="skel" style="min-height:220px"></div></div>';
     quote().then(drawSummary).catch(function(e){$("#summaryBox").innerHTML='<div class="offline">Couldn\'t calculate your total: '+esc(e.message)+'</div>'});
   }
   function giftSummaryRows(p){
@@ -1560,8 +1571,8 @@
       (p.discount>0?'<div class="srow"><span class="k">Promo '+esc(p.promo)+'</span><span class="v" style="color:var(--green)">−'+NGN(p.discount)+'</span></div>':'')+
       '<div class="total"><span class="k">Total</span><span class="v tnum">'+NGN(p.total)+'</span></div>'+
       (hasPromo?'<div class="promo"><input class="input" id="promoInput" placeholder="Promo code" value="'+esc(S.promo)+'" autocomplete="off"><button type="button" class="btn btn-ghost" id="promoBtn">Apply</button></div><div id="promoMsg"></div>':'')+
-      '<div class="pay-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Secure bank transfer powered by Flutterwave</div>'+
-      '<div class="paylogos"><span>Bank transfer</span><span>Any Nigerian bank app</span><span>No hidden charges</span></div>'+
+      '<div class="pay-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Secure payment powered by Flutterwave</div>'+
+      '<div class="paylogos"><span>Bank transfer</span><span>Card</span><span>USSD</span><span>No hidden charges</span></div>'+
       '<p class="terms-line">By paying you accept our <a href="#terms" class="terms-open">booking terms</a>: tickets can be moved to another date or time slot (subject to availability) but aren\'t refundable; the Santa Experience does not include a gift unless you add a gift package. We use your details only to run your visit — see our <a href="#terms" class="terms-open">privacy notice</a>.</p>';
     $$(".terms-open",$("#summaryBox")).forEach(function(a){a.onclick=function(ev){ev.preventDefault();openTerms()}});
     $$(".chg",$("#summaryBox")).forEach(function(b){if(!b.textContent.trim().replace("Change","").trim())b.textContent="Change";b.onclick=function(){S.quote=null;goto(b.getAttribute("data-goto"))}});
@@ -1661,6 +1672,8 @@
     $("#payWhat").innerHTML=(b.date?'<b>'+esc(fmtDay(b.date))+'</b>'+(b.slot?' · '+esc(b.slot):"")+(kids.length?' · for <b>'+esc(kids.join(", "))+'</b>':''):"");
     $("#payBank").textContent=p.bankName||"—";$("#payAcct").textContent=p.accountNumber||"—";$("#payName").textContent=p.accountName||"Auldon Toys";
     $("#mockNote").hidden=!p.mock;
+    var ca=$("#cardAlt"),cb=$("#payCardBtn");ca.hidden=!(CFG.cardPayments&&p.cardAvailable);
+    cb.disabled=false;cb.lastChild.textContent="Pay by card or USSD instead";cb.onclick=function(){startCard(b.ref)};
     $("#copyAcct").onclick=function(){copyText(p.accountNumber||"","Account number copied")};
     $("#expiredBox").hidden=true;$("#waitingBox").hidden=false;
     show("#screen-pay");
@@ -1682,7 +1695,23 @@
         else{n++;if(n===12)$("#waitingSub").textContent="Still watching. Some banks take a few minutes to settle."}
       }).catch(function(){});
     }
-    pollTimer=setInterval(check,5000);
+    check();pollTimer=setInterval(check,5000);
+  }
+  /* ---------- card / USSD (Flutterwave hosted checkout) ---------- */
+  function startCard(ref){
+    var cb=$("#payCardBtn");cb.disabled=true;cb.lastChild.textContent="Opening secure card payment…";
+    api("/api/bookings/"+encodeURIComponent(ref)+"/card",{method:"POST",body:{returnUrl:location.origin+location.pathname}}).then(function(r){
+      store("grotto_pending_ref",ref);stopTimers();location.href=r.link;
+    }).catch(function(e){cb.disabled=false;cb.lastChild.textContent="Pay by card or USSD instead";toast(e.message||"Couldn't open the card payment. Please try again or pay by transfer.")});
+  }
+  // Back from Flutterwave: the server verifies the transaction itself; the query string is never trusted.
+  function cardReturn(ref,tid,st){
+    store("grotto_pending_ref",ref);
+    api("/api/bookings/"+encodeURIComponent(ref)+"/card-return",{method:"POST",body:{transactionId:tid}}).then(function(b){
+      if(b.status==="paid"){store("grotto_pending_ref",null);showTicket(b);toast("Payment received — see you at the grotto!");return}
+      showPayment(b);
+      if(b.status==="pending")toast(st==="cancelled"?"Card payment cancelled. Try again, or pay by bank transfer below.":"We're still confirming your card payment — keep this page open. If it didn't go through, try again or pay by transfer.");
+    }).catch(function(e){toast(e.message||"We couldn't check your card payment yet. Please refresh in a moment.")});
   }
   function stopTimers(){clearInterval(pollTimer);clearInterval(expiryTimer)}
   $("#restartBtn").onclick=function(){S.quote=null;S.slot=null;store("grotto_pending_ref",null);show("#screen-wizard");mountActionBar();goto("date")};
@@ -1781,6 +1810,12 @@
     }
     var m=/^#ticket-([A-Z0-9-]+)$/i.exec(location.hash||"");
     if(m){api("/api/tickets/"+encodeURIComponent(m[1].toUpperCase())).then(showTicket).catch(function(){toast("We couldn't find that ticket.")});return}
+    var qs=new URLSearchParams(location.search);
+    if(qs.get("pay")==="card"&&qs.get("ref")){
+      var cref=String(qs.get("ref")).toUpperCase(),tid=qs.get("transaction_id")||"",cst=String(qs.get("status")||"").toLowerCase();
+      try{history.replaceState({g:"pay"},"",location.pathname)}catch(e){}
+      cardReturn(cref,tid,cst);return;
+    }
     var pending=load("grotto_pending_ref");
     if(pending){api("/api/bookings/"+encodeURIComponent(pending)).then(function(b){
       if(b.status==="pending")showPayment(b);else if(b.status==="paid")showTicket(b);else store("grotto_pending_ref",null);
