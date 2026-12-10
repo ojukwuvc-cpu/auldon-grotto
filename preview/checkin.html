@@ -170,7 +170,7 @@
   function blockOf(hm){var p=String(hm).split(":"),m=+p[0]*60+(+p[1]);if(isNaN(m))return "Other";return m<720?"Morning":m<780?"Midday":m<900?"Afternoon · 1:00 – 3:00 PM":m<1080?"Afternoon · 3:30 – 5:30 PM":"Evening"}
   function giftText(g){return g?(BUNDLES[g.tier]||g.tier)+" Gift Package ("+(VARIANTS[g.variant]||g.variant)+")":""}
   function giftShort(c){return (c.gift.tier==="diamond"||c.gift.external)?"Diamond (online)":(BUNDLES[c.gift.tier]||c.gift.tier)+" ("+(VARIANTS[c.gift.variant]||c.gift.variant)+")";}
-  function listGift(b){var gk=(b.children||[]).filter(function(c){return c.gift});if(!gk.length)return " · no gift";var dia=gk.some(function(c){return c.gift.tier==="diamond"||c.gift.external}),paid=gk.filter(function(c){return !(c.gift.tier==="diamond"||c.gift.external)}),parts=[];if(paid.length)parts.push("GIFT "+paid.map(function(c){return BUNDLES[c.gift.tier]||c.gift.tier}).join("/"));if(dia)parts.push("DIAMOND (online)");return " · "+parts.join(" · ");}
+  function listGift(b){var gk=(b.children||[]).filter(function(c){return c.gift});if(!gk.length)return " · choose in store";var dia=gk.some(function(c){return c.gift.tier==="diamond"||c.gift.external}),paid=gk.filter(function(c){return !(c.gift.tier==="diamond"||c.gift.external)}),parts=[];if(paid.length)parts.push("GIFT "+paid.map(function(c){return BUNDLES[c.gift.tier]||c.gift.tier}).join("/"));if(dia)parts.push("DIAMOND (online)");return " · "+parts.join(" · ");}
   var TOKEN_KEY="grotto_preview_admin_token", token=null, current=null, scanner=null, scanning=false, toastT;
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -247,7 +247,7 @@
     var paidK=gk.filter(function(c){return !(c.gift.tier==="diamond"||c.gift.external)});
     if(diaK.length)badges.push('<span class="badge diamond">DIAMOND — ONLINE ORDER · look up '+esc(b.ref)+' in the store'+(diaK.length<(b.children||[]).length?' · '+esc(diaK.map(function(c){return c.name}).join(", ")):'')+'</span>');
     if(paidK.length)badges.push('<span class="badge gift">GIFT'+(paidK.length>1?'S':'')+': '+esc(paidK.map(function(c){return c.name+" — "+(BUNDLES[c.gift.tier]||c.gift.tier)+" ("+(VARIANTS[c.gift.variant]||c.gift.variant)+")"}).join(" · "))+'</span>');
-    if(!gk.length)badges.push('<span class="badge nogift">NO GIFT</span>');
+    if(!gk.length)badges.push('<span class="badge nogift">NO PACKAGE · MAY SHOP IN STORE</span>');
     badges.push('<span class="badge">'+(b.child_count||names.length)+' child'+((b.child_count||names.length)===1?"":"ren")+'</span>');
     badges.push('<span class="badge">Up to '+(2+(b.extra_adults||0))+' adults'+(b.extra_adults?' ('+b.extra_adults+' paid extra)':'')+'</span>');
     $("#rBadges").innerHTML=badges.join("");
