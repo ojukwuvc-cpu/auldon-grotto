@@ -647,6 +647,9 @@
   a.pk{text-decoration:none;color:inherit}
   a.pk:hover{border-color:rgba(159,227,255,.5)}
   .pk.diamond .img{background:radial-gradient(circle at 50% 40%,rgba(159,227,255,.18),rgba(159,227,255,.03) 70%),var(--card-2);color:#9fe3ff}
+  .pk.store .img{background:radial-gradient(circle at 50% 40%,rgba(73,179,110,.2),rgba(73,179,110,.03) 70%),var(--card-2);color:var(--green)}
+  .pk.store .img svg{width:74px;height:74px}
+  .pk.store .tier{color:var(--green)}
   .pk-pick{display:grid;grid-template-columns:1fr;gap:12px;margin-top:20px}
   .pk-opt{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:12px;color:var(--snow)}
   .pk-opt[aria-pressed="true"]{border-color:var(--gold);background:var(--card-2);box-shadow:0 0 0 3px rgba(243,194,87,.14)}
@@ -698,7 +701,7 @@
     .exp-grid.center-last .exp:last-child{grid-column:2}
     .gallery{grid-template-columns:repeat(3,1fr)}
     .loved-grid{grid-template-columns:repeat(2,1fr)}
-    .pk-grid{grid-template-columns:repeat(4,1fr)}
+    .pk-grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
     footer .wrap{flex-direction:row;align-items:center;justify-content:space-between}
   }
 
@@ -866,7 +869,7 @@
       <div class="wrap">
         <span class="kicker">Santa Gift Packages</span>
         <h2>Add a gift for the day</h2>
-        <p class="sub">The Santa Experience doesn't include a gift. Add one Santa Gift Package to your booking — for a boy, a girl or a baby — and it's ready for your visit.</p>
+        <p class="sub">Book the Santa Experience on its own and choose toys in our store on the day, or add a Santa Gift Package for each child — for a boy, a girl or a baby — ready for your visit.</p>
         <div class="pk-grid" id="pkGrid"></div>
         <p class="note-sm" id="giftNote"></p>
         <div class="gift-cta"><button type="button" class="btn btn-ghost" id="giftsBtn">Add a gift when you book →</button></div>
@@ -894,7 +897,7 @@
           <details><summary>What ages is the grotto for?</summary><div class="fa">All ages are welcome, from babies to big kids. Gift packages come in Boy, Girl and Baby options, so every child gets something that suits them.</div></details>
           <details><summary>When should we arrive?</summary><div class="fa">Please arrive <span id="faqArrive">15</span> minutes before your time slot, with your booking reference ready, so your family enjoys the full experience.</div></details>
           <details><summary>How many adults can come?</summary><div class="fa">Up to two parents or guardians are included with every booking. Additional adults are <span id="faqAdult">₦15,000</span> each.</div></details>
-          <details><summary>Are gifts included?</summary><div class="fa">The Santa Experience itself does not include a gift. You can add an optional Santa Gift Package for each child — Bronze, Silver or Gold — or choose Diamond and pick your gifts on auldontoys.com after booking.</div></details>
+          <details><summary>Are gifts included?</summary><div class="fa">The Santa Experience itself doesn't include a gift. You can choose toys in our Experience Store on the day of your visit, add an optional Santa Gift Package for each child (Bronze, Silver or Gold), or choose “Customize your gift” and pick your own on auldontoys.com after booking.</div></details>
           <details><summary>Can we take photos?</summary><div class="fa">Yes — bring your phone or camera to capture the moments inside the grotto. We’ll ask your photo-consent preference when you book.</div></details>
           <details><summary>How do we pay?</summary><div class="fa">In Naira, whichever suits you: by bank transfer from any Nigerian bank app (you’ll get the account details right after booking), or by card or USSD on Flutterwave’s secure checkout page. The price is the same either way, and your slot is held while you pay.</div></details>
           <details><summary>Can we change or cancel?</summary><div class="fa">Tickets are non-refundable, but can be moved to another date or time slot subject to availability — call or WhatsApp <b>0810 002 5985</b> with your booking reference.</div></details>
@@ -945,7 +948,7 @@
       <ul>
         <li>The Santa Experience is priced per child: every child attending needs their own ticket. Up to two parents or guardians are included in each booking; each additional adult is ₦15,000.</li>
         <li>Each booking is a private 10-minute visit at the time slot you choose. Please arrive 15 minutes before your slot and present your booking confirmation or reference. Late arrival may affect your experience.</li>
-        <li>The Santa Experience does not include a gift. Only bookings that include a Santa Gift Package receive a gift. Package pictures show the packages currently in stock.</li>
+        <li>The Santa Experience does not include a gift. Only bookings that include a Santa Gift Package receive a gift. Package pictures show the packages currently in stock. You're welcome to buy toys in our Experience Store on the day; those are paid for in store.</li>
         <li>Early-bird prices apply only while the offer is running and are fixed at the time you book.</li>
         <li>You can pay by bank transfer, or by card or USSD on Flutterwave’s secure checkout page. Card details go straight to Flutterwave — we never see or store them — and the price is the same either way.</li>
         <li>Your slot is held for <span class="js-paywin">20</span> minutes while you pay. If your transfer arrives after that, we still match it to your booking: you keep the slot if it's still free; if not, we'll contact you to move your visit or refund you in full.</li>
@@ -1260,9 +1263,15 @@
     var img=pkgImage(p,"girl");
     return '<div class="pk '+esc(p.id)+'"><div class="img">'+(img?'<img src="'+esc(img)+'" alt="'+esc(p.name)+' gift package" loading="lazy">':ICONS.gift)+'</div><div class="body"><div class="tier">'+esc(p.name)+'</div><div class="gp">'+NGN(p.price)+'<small>per child · Boy, Girl or Baby</small></div></div></div>';
   }
+  // "Choose in store": the visit only; toys can be bought in the Experience Store on the day (owner, 10 Dec).
+  function storeChoice(){return CFG.storeChoice||{label:"Choose in store",sub:"Santa Experience only",text:"No gift package needed now. Pick toys in our Experience Store on the day of your visit, if you like.",short:"Visit only — choose toys in our Experience Store on the day, if you like"}}
+  function storeCard(){
+    var s=storeChoice();
+    return '<div class="pk store"><div class="img"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1.2 12.2a1 1 0 01-1 .8H7.2a1 1 0 01-1-.8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg></div><div class="body"><div class="tier">'+esc(s.label)+'</div><div class="gp" style="font-size:.95rem">No extra cost<small>'+esc(s.sub)+'. '+esc(s.text)+'</small></div></div></div>';
+  }
   function diamondCard(){
     var d=CFG.diamond;if(!d)return "";
-    return '<a class="pk diamond" href="'+esc(d.url)+'" target="_blank" rel="noopener"><div class="img">'+ICONS.diamond+'</div><div class="body"><div class="tier">'+esc(d.label||d.name)+'</div><div class="gp" style="font-size:.95rem">Choose your own<small>'+esc(d.sub)+' Select Diamond when you book, then choose your gifts after paying.</small></div><span class="ext">Browse the collection '+ICONS.ext+'</span></div></a>';
+    return '<a class="pk diamond" href="'+esc(d.url)+'" target="_blank" rel="noopener"><div class="img">'+ICONS.diamond+'</div><div class="body"><div class="tier">'+esc(d.label||d.name)+'</div><div class="gp" style="font-size:.95rem">Choose your own<small>'+esc(d.sub)+' Choose “Customize your gift” when you book, then pick your gifts online after paying — or ask us to call you and help.</small></div><span class="ext">Browse the collection '+ICONS.ext+'</span></div></a>';
   }
   function renderLanding(){
     var c=CFG.contact||{};
@@ -1281,7 +1290,7 @@
     $("#hoursCard").innerHTML='<h3>Opening hours</h3>'+hrs.map(function(h){return '<div class="hr"><b>'+esc(h.days)+'</b><span>'+esc(h.hours)+'</span></div>'}).join("")+
       '<p>Open every day, '+esc((CFG.season&&CFG.season.label)||"")+', including Christmas Day, Boxing Day and New Year\'s Day. Each family books its own time slot.</p>'+
       '<p><b style="color:var(--snow)">'+esc(c.venue||"")+'</b><br>'+esc(c.address||"")+'<br><a href="'+esc(c.mapsUrl||"#")+'" target="_blank" rel="noopener">Open in Google Maps '+ICONS.ext+'</a></p>';
-    $("#pkGrid").innerHTML=(CFG.giftPackages||[]).map(pkgCard).join("")+diamondCard();
+    $("#pkGrid").innerHTML=storeCard()+(CFG.giftPackages||[]).map(pkgCard).join("")+diamondCard();
     $("#giftNote").textContent=(CFG.giftNote||"")+" One package per child.";
     var og=CFG.otherGifting||[];
     $("#otherGift").innerHTML='<b>Also in store this Christmas</b><ul>'+og.map(function(o){return '<li><b style="display:inline;font-size:13px">'+esc(o.name)+'</b> — '+esc(o.sub)+'</li>'}).join("")+'</ul>';
@@ -1463,7 +1472,7 @@
   function ageOpts(sel){var o='<option value="">Select…</option>';for(var a=0;a<=12;a++)o+='<option value="'+a+'"'+(String(sel)===String(a)?' selected':'')+'>'+(a===0?"Under 1":a+(a===1?" year":" years"))+'</option>';return o}
   function giftBlock(ch,i){
     var cur=ch.gift||{},dia=CFG.diamond;
-    var chips='<button type="button" class="ichip cg-tier" data-ct="" data-i="'+i+'" aria-pressed="'+(!cur.tier)+'">No gift</button>';
+    var chips='<button type="button" class="ichip cg-tier" data-ct="" data-i="'+i+'" aria-pressed="'+(!cur.tier)+'">'+esc(storeChoice().label)+'</button>';
     (CFG.giftPackages||[]).forEach(function(pk){chips+='<button type="button" class="ichip cg-tier" data-ct="'+pk.id+'" data-i="'+i+'" aria-pressed="'+(cur.tier===pk.id)+'">'+esc(pk.name)+' <b>+'+NGN(pk.price)+'</b></button>'});
     if(dia)chips+='<button type="button" class="ichip cg-tier cg-dia" data-ct="'+dia.id+'" data-i="'+i+'" aria-pressed="'+isDiamond(cur)+'">'+esc(dia.label||dia.name)+' <b>online</b></button>';
     var extra='';
@@ -1548,7 +1557,7 @@
   }
   function giftSummaryRows(p){
     var cg=p.childGifts||[],any=cg.some(Boolean);
-    var head='<div class="srow"><span class="k">Gift packages<button type="button" class="chg" data-goto="register">Change</button></span><span class="v">'+(any?NGN(p.giftTotal):'<span style="color:var(--frost)">None</span><small>Experience only — no gift</small>')+'</span></div>';
+    var head='<div class="srow"><span class="k">Gift packages<button type="button" class="chg" data-goto="register">Change</button></span><span class="v">'+(any?NGN(p.giftTotal):'<span style="color:var(--frost)">'+esc(storeChoice().label)+'</span><small>Visit only — choose toys in our store on the day, if you like</small>')+'</span></div>';
     var rows=S.children.map(function(c,i){var gg=cg[i];if(!gg)return "";var who=esc(c.name.trim()||("Child "+(i+1)));
       if(gg.external)return '<div class="srow sub"><span class="k">'+who+' — Diamond</span><span class="v" style="color:#9fe3ff">Online<small>chosen on auldontoys.com after payment</small></span></div>';
       return '<div class="srow sub"><span class="k">'+who+' — '+esc((pkgOf(gg.tier)||{}).name||gg.tier)+' package</span><span class="v">'+NGN(gg.amount)+'<small>'+esc((variantOf(gg.variant)||{}).name||gg.variant)+'</small></span></div>';
@@ -1742,7 +1751,7 @@
     $("#tkWhen").textContent=fmtDay(b.date)+" · "+(b.slot||"");
     var gifted=(b.children||[]).filter(function(c){return c.gift});
     var gi=gifted.map(function(c){return esc(c.name)+' — '+(c.gift.external?'Diamond (choose on auldontoys.com)':esc(c.gift.name+' ('+c.gift.variantName+')'))}).join('<br>');
-    $("#tkGifts").innerHTML='<div class="grid2" style="grid-template-columns:1fr"><div class="cell"><div class="ck">'+(gifted.length>1?'Gifts':'Gift')+'</div><div class="cv">'+(gi||'Experience only — no gift package')+'</div></div></div>';
+    $("#tkGifts").innerHTML='<div class="grid2" style="grid-template-columns:1fr"><div class="cell"><div class="ck">'+(gifted.length>1?'Gifts':'Gift')+'</div><div class="cv">'+(gi||esc(storeChoice().short))+'</div></div></div>';
     var dn=$("#diamondNext"),dm=b.diamond;
     if(dm){
       dn.hidden=false;
