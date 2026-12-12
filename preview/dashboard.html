@@ -142,6 +142,33 @@
   .empty{color:var(--frost);font-size:14px;margin-top:14px;padding:18px;border:1px dashed var(--line-2);border-radius:12px;text-align:center}
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);transform:translateX(-50%) translateY(20px);z-index:60;background:#1d3a52;border:1px solid var(--line-2);color:var(--snow);padding:13px 18px;border-radius:999px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.3s;max-width:90vw}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* find & move a booking */
+  .find{display:flex;gap:10px;margin-top:14px}
+  .find .input{flex:1;font-size:16px;padding:12px 14px}
+  .bk{border-top:1px solid var(--line);padding:14px 0}
+  .bk:first-child{border-top:0}
+  .bk .top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+  .bk .who{min-width:0;flex:1 1 280px}
+  .bk .who b{display:block;font-size:15.5px}
+  .bk .who span{display:block;color:var(--frost);font-size:13px;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+  .bk .who a{color:var(--gold-soft)}
+  .bk .when{font-size:15px;font-weight:800;color:var(--gold-soft);margin-top:6px}
+  .bk .hist{font-size:12.5px;color:var(--frost-dim);margin-top:6px}
+  .mv{margin-top:12px;background:var(--card-2);border:1px solid var(--line-2);border-radius:14px;padding:14px}
+  .mv select{width:100%;background:rgba(255,255,255,.04);border:1.5px solid var(--line);color:var(--snow);border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+  .mv select option{background:#13293b}
+  .mv .blk{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--frost);margin:14px 0 6px}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .slots button{appearance:none;border:1.5px solid var(--line-2);background:rgba(255,255,255,.04);color:var(--snow);border-radius:10px;padding:10px 6px;font-weight:700;font-size:14px;min-height:44px}
+  .slots button[disabled]{opacity:.38;text-decoration:line-through;cursor:not-allowed}
+  .slots button.cur{opacity:.6;text-decoration:none;border-style:dashed}
+  .slots button.on{background:rgba(243,194,87,.18);border-color:var(--gold);color:var(--gold-soft)}
+  .confirm{margin-top:14px;padding:12px;border-radius:12px;background:rgba(73,179,110,.1);border:1px solid rgba(73,179,110,.45);font-size:14px}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}
+  .chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--gold)}
+  .row2{display:grid;gap:0 12px}
+  @media (min-width:640px){.row2{grid-template-columns:1fr 1fr}}
+  .row2 .input{font-size:16px;padding:12px 14px}
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .fill .d .tot{display:none}
   .btn{white-space:nowrap}
@@ -156,7 +183,7 @@
 </head>
 <body>
 <header class="topbar"><div class="wrap">
-  <div class="brand"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.5H21l-5.3 4 2 6.5L12 15l-5.7 4 2-6.5L3 8.5h6.6z"/></svg></span><span>Grotto dashboard<small>Santa Grotto · owner</small></span></div>
+  <div class="brand"><span class="mk" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.5H21l-5.3 4 2 6.5L12 15l-5.7 4 2-6.5L3 8.5h6.6z"/></svg></span><span>Grotto dashboard<small id="roleTag">Santa Grotto</small></span></div>
   <div class="right"><span class="pill" id="updated" hidden></span><button type="button" class="btn btn-ghost btn-sm" id="refresh" hidden>Refresh</button><button type="button" class="btn btn-ghost btn-sm" id="signOut" hidden>Sign out</button></div>
 </div></header>
 
@@ -164,9 +191,9 @@
   <!-- SIGN IN -->
   <section id="screen-auth" class="auth">
     <div class="card" style="margin-top:24px">
-      <span class="kicker">Owner only</span>
-      <h2 style="margin-top:8px">Enter the admin token</h2>
-      <p class="hint">The same token as the door check-in page. It's saved on this device until you sign out.</p>
+      <span class="kicker">Owner or bookings team</span>
+      <h2 style="margin-top:8px">Enter your access token</h2>
+      <p class="hint">The owner token shows everything. The bookings-team token shows only “Find &amp; move a booking”. It's saved on this device until you sign out.</p>
       <div class="field"><label for="tok">Token</label><input class="input" id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
       <div class="err" id="authErr" hidden></div>
       <button type="button" class="btn btn-primary btn-block" id="signIn" style="margin-top:14px">Sign in</button>
@@ -175,12 +202,20 @@
 
   <section id="screen-main" hidden>
     <div class="head">
-      <div><span class="kicker">Santa's Grotto 2026 · Lekki</span><h1 style="margin-top:6px">How the season is going</h1><p class="hint" id="season"></p></div>
+      <div><span class="kicker">Santa's Grotto 2026 · Lekki</span><h1 style="margin-top:6px" id="mainTitle">How the season is going</h1><p class="hint" id="season"></p></div>
     </div>
     <div class="err" id="loadErr" hidden></div>
 
-    <div class="kpis" id="kpis"></div>
+    <div class="kpis owner-only" id="kpis"></div>
 
+    <div class="card" id="moveCard">
+      <div class="card-h"><h2>Find &amp; move a booking</h2><span class="muted" style="font-size:13px">paid bookings · one family per slot</span></div>
+      <p class="hint">When a family asks for a different time: find their booking, pick a free date and time, confirm. The family keeps the same ticket and QR code and gets an email with the new time. Price and gifts don't change.</p>
+      <div class="find"><input class="input" id="findQ" type="search" placeholder="Booking ref, ticket code, name, phone or email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a booking"><button type="button" class="btn btn-primary btn-sm" id="findBtn">Find</button></div>
+      <div id="findOut" aria-live="polite"></div>
+    </div>
+
+    <div class="owner-only">
     <div class="card" id="followCard">
       <div class="card-h"><h2>Follow-ups</h2><span class="muted" style="font-size:13px" id="followCount"></span></div>
       <p class="hint">Families who asked us to call about their custom gifts, and payments that need a person. Tick them off as you go.</p>
@@ -215,6 +250,8 @@
       <div class="card">
         <div class="card-h"><h2>Early-bird offer</h2></div>
         <div id="earlyBird"></div>
+        <div class="sub">Partner codes</div>
+        <div id="promos"><p class="fu-empty">Loading…</p></div>
         <div class="sub">Checkouts and waiting list</div>
         <div id="funnel"></div>
         <div class="sub">Exports</div>
@@ -227,6 +264,7 @@
       </div>
     </div>
     <p class="hint" style="margin-top:18px">In-store toy sales and average spend are tracked in the Auldon POS, not here.</p>
+    </div>
   </section>
 </main>
 <div class="tip" id="tip" hidden role="tooltip"></div>
@@ -245,7 +283,7 @@
   var DOWS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
   // Fill table columns; Sundays have a midday block in place of the morning.
   var COLS=[{id:["morning","midday"],name:"Morning",sub:"9:00 AM – 12:00 PM · Sun 12:00 – 1:00 PM"},{id:["afternoon"],name:"Afternoon",sub:"1:00 – 3:00 PM"},{id:["late"],name:"Afternoon",sub:"3:30 – 5:30 PM"},{id:["evening"],name:"Evening",sub:"6:00 – 9:00 PM"}];
-  var TOKEN_KEY="grotto_preview_admin_token", token=null, data=null, timer=null, salesTable=false, toastT;
+  var TOKEN_KEY="grotto_preview_admin_token", NAME_KEY="grotto_preview_staff_name", token=null, role=null, data=null, timer=null, salesTable=false, toastT, CONF=null;
 
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function pd(iso){var p=String(iso).slice(0,10).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
@@ -269,25 +307,35 @@
     $("#screen-auth").hidden=on;$("#screen-main").hidden=!on;$("#signOut").hidden=!on;$("#refresh").hidden=!on;$("#updated").hidden=!on;
     if(!on){clearInterval(timer);timer=null}
   }
-  function signedOut(msg){token=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}setSignedIn(false);if(msg){$("#authErr").textContent=msg;$("#authErr").hidden=false}}
+  function signedOut(msg){token=null;role=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}setSignedIn(false);if(msg){$("#authErr").textContent=msg;$("#authErr").hidden=false}}
   function tryToken(t){
     token=t;
-    return api("/api/admin/stats").then(function(j){try{localStorage.setItem(TOKEN_KEY,t)}catch(e){}setSignedIn(true);draw(j);loadFollowups();startTimer();return true})
-      .catch(function(e){token=null;throw e});
+    return api("/api/admin/whoami").then(function(w){
+      if(w.role==="door"){var e=new Error("door");e.door=true;throw e}
+      role=w.role;
+      var owner=role==="owner";
+      $$(".owner-only").forEach(function(el){el.hidden=!owner});
+      $("#roleTag").textContent=owner?"Santa Grotto · owner":"Santa Grotto · bookings team";
+      $("#mainTitle").textContent=owner?"How the season is going":"Bookings desk";
+      if(!owner){$("#season").textContent="Find a family's booking and move it to another free date or time.";$("#refresh").hidden=true}
+      return owner?api("/api/admin/stats").then(function(j){try{localStorage.setItem(TOKEN_KEY,t)}catch(e){}setSignedIn(true);draw(j);loadFollowups();loadPromos();startTimer();return true})
+                  :(function(){try{localStorage.setItem(TOKEN_KEY,t)}catch(e){}setSignedIn(true);$("#refresh").hidden=true;$("#updated").hidden=true;setTimeout(function(){$("#findQ").focus()},50);return true})();
+    }).catch(function(e){token=null;role=null;throw e});
   }
   $("#signIn").onclick=function(){
     var t=$("#tok").value.trim();if(!t){$("#authErr").textContent="Please enter the token.";$("#authErr").hidden=false;return}
     $("#signIn").disabled=true;$("#authErr").hidden=true;
-    tryToken(t).catch(function(e){$("#authErr").textContent=e.status===401?"That token isn't right.":"Couldn't reach the booking system: "+e.message;$("#authErr").hidden=false}).then(function(){$("#signIn").disabled=false;$("#tok").value=""});
+    tryToken(t).catch(function(e){$("#authErr").textContent=e.door?"That's the door check-in token — use it on the check-in page.":e.status===401?"That token isn't right.":"Couldn't reach the booking system: "+e.message;$("#authErr").hidden=false}).then(function(){$("#signIn").disabled=false;$("#tok").value=""});
   };
   $("#tok").addEventListener("keydown",function(e){if(e.key==="Enter")$("#signIn").click()});
   $("#signOut").onclick=function(){signedOut();toast("Signed out")};
 
   /* ---------- load ---------- */
   function load(quiet){
+    if(role!=="owner")return Promise.resolve();
     // Keep the last render on screen (dimmed) while refetching, so nothing jumps.
     $("#screen-main").classList.add("loading");
-    return api("/api/admin/stats").then(function(j){$("#loadErr").hidden=true;draw(j);loadFollowups();if(!quiet)toast("Updated")})
+    return api("/api/admin/stats").then(function(j){$("#loadErr").hidden=true;draw(j);loadFollowups();loadPromos();if(!quiet)toast("Updated")})
       .catch(function(e){if(e.status===401){signedOut("Your saved token no longer works. Enter the current one.");return}$("#loadErr").textContent="Couldn't refresh: "+e.message+". Showing the last figures.";$("#loadErr").hidden=false})
       .then(function(){$("#screen-main").classList.remove("loading")});
   }
@@ -310,11 +358,13 @@
       return '<div class="fu'+(r.attention_resolved_at?' done':'')+'"><div class="who"><b>'+esc(r.guardian_name)+' · <a href="tel:'+esc(r.guardian_phone)+'">'+esc(r.guardian_phone)+'</a></b>'+
         '<span class="why">'+esc(r.attention)+'</span>'+
         '<span>'+esc(r.ref)+' · '+esc(r.status==="late_conflict"?"paid late, slot not held":r.status)+' · booked for '+esc(fmtDay(r.visit_date))+' '+esc(r.slot)+' · total '+NGN(r.amount_total)+(r.flw_amount_paid!=null?' · received '+NGN(r.flw_amount_paid):'')+'</span></div>'+
-        '<button type="button" class="btn btn-ghost btn-sm" data-pi="'+esc(r.ref)+'" data-done="'+(!r.attention_resolved_at)+'">'+(r.attention_resolved_at?'Reopen':'Mark resolved')+'</button></div>';
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(r.status==="late_conflict"?'<button type="button" class="btn btn-primary btn-sm" data-findref="'+esc(r.ref)+'">Give a new time</button>':'')+
+        '<button type="button" class="btn btn-ghost btn-sm" data-pi="'+esc(r.ref)+'" data-done="'+(!r.attention_resolved_at)+'">'+(r.attention_resolved_at?'Reopen':'Mark resolved')+'</button></div></div>';
     }).join(""):'<p class="fu-empty">No payment issues.</p>';
     function wire(attr,path,key){$$("["+attr+"]").forEach(function(b){b.onclick=function(){b.disabled=true;var body={};body[key]=b.getAttribute("data-done")==="true";
       api("/api/admin/followups/"+encodeURIComponent(b.getAttribute(attr))+path,false,body).then(function(){toast("Saved");return loadFollowups()}).catch(function(e){b.disabled=false;toast(e.message||"Couldn't save")})}})}
     wire("data-cb","/callback","done");wire("data-pi","/resolve","resolved");
+    $$("[data-findref]").forEach(function(b){b.onclick=function(){$("#findQ").value=b.getAttribute("data-findref");$("#moveCard").scrollIntoView({behavior:"smooth",block:"start"});find()}});
   }
   function startTimer(){clearInterval(timer);timer=setInterval(function(){if(!document.hidden)load(true)},60000)}
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&token&&data)load(true)});
@@ -444,6 +494,128 @@
     html+='<div class="chips"><span>Started <b>'+started+'</b></span><span>Paid <b>'+(c.paid||0)+'</b></span><span>Paying now <b>'+(c.pending||0)+'</b></span><span>Expired <b>'+(c.expired||0)+'</b></span>'+(c.cancelled?'<span>Cancelled <b>'+c.cancelled+'</b></span>':'')+'<span>Paid rate <b>'+PCT(c.paid||0,started-(c.pending||0))+'</b></span></div>';
     html+='<div class="sub">Waiting list (fully booked days)</div><div class="chips"><span>Waiting <b>'+(W.waiting||0)+'</b></span><span>Contacted <b>'+(W.contacted||0)+'</b></span><span>Booked <b>'+(W.booked||0)+'</b></span><span>Cancelled <b>'+(W.cancelled||0)+'</b></span></div>';
     $("#funnel").innerHTML=html;
+  }
+
+  /* ---------- partner codes (owner) ---------- */
+  function loadPromos(){
+    return api("/api/admin/promos").then(function(j){
+      var list=j.promos||[];
+      $("#promos").innerHTML=list.length?list.map(function(p){
+        return '<div class="eb-state"><span class="tag '+(p.on?'in':'wait')+'">'+(p.on?'On':'Off')+'</span><b style="letter-spacing:.06em">'+esc(p.code)+'</b>'+
+          '<span class="muted" style="font-size:13.5px">'+(p.childPrice?NGN(p.childPrice)+' per child · ':'')+plural(p.bookings,"paid booking")+', '+plural(p.children,"child","children")+(p.discount?' · '+NGN(p.discount)+' off in total':'')+'</span>'+
+          '<button type="button" class="btn btn-sm '+(p.on?'btn-danger':'btn-ghost')+'" data-promo="'+esc(p.code)+'" data-on="'+(!p.on)+'">'+(p.on?'Switch off':'Switch on')+'</button></div>';
+      }).join("")+'<p class="hint">Families type the code at checkout. It lowers the Santa visit price only; gift packages and additional adults stay full price. Switching a code off takes effect immediately for new bookings.</p>':'<p class="fu-empty">No partner codes.</p>';
+      $$("[data-promo]").forEach(function(b){b.onclick=function(){
+        var code=b.getAttribute("data-promo"),on=b.getAttribute("data-on")==="true";
+        if(!confirm(on?"Switch "+code+" on? Families can use it at checkout straight away.":"Switch "+code+" off? New bookings can't use it any more. Bookings already paid keep their price."))return;
+        b.disabled=true;
+        api("/api/admin/promos/"+encodeURIComponent(code),false,{on:on}).then(function(){toast(code+(on?" switched on":" switched off"));return loadPromos()}).catch(function(e){b.disabled=false;toast(e.message)});
+      }});
+    }).catch(function(e){if(e.status===401)return;$("#promos").innerHTML='<p class="err">Couldn\'t load partner codes: '+esc(e.message)+'</p>'});
+  }
+
+  /* ---------- find & move a booking (owner + bookings team) ---------- */
+  var found=[], openRef=null, mv=null;
+  function getConf(){
+    if(CONF)return Promise.resolve(CONF);
+    return Promise.all([fetch(API+"/api/config").then(function(r){return r.json()}),fetch(API+"/api/calendar").then(function(r){return r.json()})])
+      .then(function(a){CONF={dates:(a[0].season&&a[0].season.openDates)||[],cal:(a[1]&&a[1].dates)||{}};return CONF});
+  }
+  function giftText(c){return !c.gift?"choose in store":c.gift.external?"custom gift":c.gift.name+(c.gift.variantName?" ("+c.gift.variantName+")":"")}
+  function find(){
+    var t=$("#findQ").value.trim();
+    if(t.length<3){$("#findOut").innerHTML='<p class="fu-empty">Type at least 3 letters or numbers.</p>';return}
+    $("#findBtn").disabled=true;$("#findOut").innerHTML='<p class="fu-empty">Searching…</p>';openRef=null;mv=null;
+    api("/api/admin/find?q="+encodeURIComponent(t)).then(function(j){found=j.bookings||[];drawFound()})
+      .catch(function(e){if(e.status===401){signedOut("Your token no longer works.");return}$("#findOut").innerHTML='<p class="err">'+esc(e.message)+'</p>'})
+      .then(function(){$("#findBtn").disabled=false});
+  }
+  $("#findBtn").onclick=find;
+  $("#findQ").addEventListener("keydown",function(e){if(e.key==="Enter")find()});
+  function drawFound(){
+    if(!found.length){$("#findOut").innerHTML='<div class="empty">No paid booking matches that. Check the spelling, or try the phone number or booking reference.</div>';return}
+    $("#findOut").innerHTML='<div style="margin-top:12px">'+found.map(function(b){
+      var kids=b.children.map(function(c){return esc(c.name)+(c.age!=null?" ("+c.age+")":"")+" · "+esc(giftText(c))}).join("<br>");
+      var hist=(b.changes||[]).map(function(c){return "Moved "+esc(fmtShort(c.at))+" by "+esc(c.by)+": "+esc(fmtDay(c.from.date))+" "+esc(c.from.slot)+" → "+esc(fmtDay(c.to.date))+" "+esc(c.to.slot)+(c.reason?" ("+esc(c.reason)+")":"")+(c.emailed?" · family emailed":"")}).join("<br>");
+      var state=b.arrivedAt?'<span class="tag in">Checked in</span>':b.status==="late_conflict"?'<span class="tag wait">Paid late — needs a new time</span>':'<span class="tag">Paid</span>';
+      return '<div class="bk" data-ref="'+esc(b.ref)+'"><div class="top"><div class="who">'+
+        '<b>'+esc(b.guardianName)+' · <a href="tel:'+esc(b.guardianPhone)+'">'+esc(b.guardianPhone)+'</a></b>'+
+        '<span>'+esc(b.ref)+' · ticket '+esc(b.ticketCode)+' · '+esc(b.guardianEmail)+'</span>'+
+        '<div class="when">'+(b.status==="late_conflict"?'Was booked for ':'')+esc(fmtDay(b.date))+' · '+esc(b.slot)+'</div>'+
+        '<span>'+kids+'</span>'+
+        '<span>'+plural(b.childCount,"child","children")+(b.extraAdults?' + '+plural(b.extraAdults,"additional adult"):'')+' · paid '+NGN(b.amountTotal)+(b.promoCode?' with '+esc(b.promoCode):'')+'</span>'+
+        (hist?'<div class="hist">'+hist+'</div>':'')+
+        '</div><div>'+state+'<div style="margin-top:8px">'+(b.arrivedAt?'':'<button type="button" class="btn btn-ghost btn-sm" data-move="'+esc(b.ref)+'">'+(b.status==="late_conflict"?'Give a new time':'Change date/time')+'</button>')+'</div></div></div>'+
+        (openRef===b.ref?'<div class="mv" id="mvPanel"></div>':'')+'</div>';
+    }).join("")+'</div>';
+    $$("[data-move]").forEach(function(btn){btn.onclick=function(){var r=btn.getAttribute("data-move");if(openRef===r){openRef=null;mv=null;drawFound();return}openRef=r;mv={date:null,slot:null,slotLabel:null};drawFound();drawMove()}});
+    if(openRef)drawMove();
+  }
+  function drawMove(){
+    var b=found.filter(function(x){return x.ref===openRef})[0],host=$("#mvPanel");if(!b||!host)return;
+    host.innerHTML='<p class="fu-empty">Loading dates…</p>';
+    // Fresh availability each time the panel opens (another family may have just booked).
+    CONF=null;
+    getConf().then(function(c){
+      var today=isoOf(new Date());
+      var dates=c.dates.filter(function(d){return d>=today});
+      if(!mv.date)mv.date=dates.indexOf(b.date)>=0?b.date:dates[0];
+      var name="";try{name=localStorage.getItem(NAME_KEY)||""}catch(e){}
+      host.innerHTML='<div class="field" style="margin-top:0"><label for="mvDate">New date</label><select id="mvDate">'+dates.map(function(d){var x=c.cal[d]||{};return '<option value="'+d+'"'+(d===mv.date?' selected':'')+'>'+esc(fmtDay(d))+(x.full?' — fully booked':x.left!=null?' — '+x.left+' free':'')+(d===b.date?' (current date)':'')+'</option>'}).join("")+'</select></div>'+
+        '<div id="mvSlots"><p class="fu-empty">Loading times…</p></div>'+
+        '<div class="row2"><div class="field"><label for="mvBy">Your name</label><input class="input" id="mvBy" maxlength="60" value="'+esc(name)+'" autocomplete="name"></div>'+
+        '<div class="field"><label for="mvWhy">Reason <span class="muted" style="font-weight:600">(optional)</span></label><input class="input" id="mvWhy" maxlength="300" placeholder="e.g. Family asked by phone"></div></div>'+
+        (b.status==="late_conflict"?'<p class="hint">This family paid after their hold ended, so they never got a ticket. Moving them confirms the booking and emails their ticket with the new time.</p>':
+          '<label class="chk"><input type="checkbox" id="mvNotify" checked><span>Email the family the new date and time (same ticket and QR code)</span></label>')+
+        '<div class="confirm" id="mvSum" hidden></div>'+
+        '<div class="err" id="mvErr" hidden></div>'+
+        '<div class="exports"><button type="button" class="btn btn-primary btn-sm" id="mvGo" disabled>Move booking</button><button type="button" class="btn btn-ghost btn-sm" id="mvCancel">Cancel</button></div>';
+      $("#mvDate").onchange=function(){mv.date=this.value;mv.slot=null;mv.slotLabel=null;drawSlots(b);sum(b)};
+      $("#mvBy").oninput=function(){sum(b)};
+      $("#mvCancel").onclick=function(){openRef=null;mv=null;drawFound()};
+      $("#mvGo").onclick=function(){go(b)};
+      drawSlots(b);sum(b);
+    }).catch(function(e){host.innerHTML='<p class="err">Couldn\'t load dates: '+esc(e.message)+'</p>'});
+  }
+  function drawSlots(b){
+    var d=mv.date,box=$("#mvSlots");
+    fetch(API+"/api/availability?date="+encodeURIComponent(d)).then(function(r){return r.json()}).then(function(v){
+      if(mv.date!==d||!$("#mvSlots"))return;
+      var html=(v.blocks||[]).map(function(bl){
+        return '<div class="blk">'+esc(bl.name)+' · '+esc(bl.label)+'</div><div class="slots">'+bl.slots.map(function(s){
+          var cur=d===b.date&&s.id===b.slotId, ok=!cur&&!s.past&&s.left>0;
+          var why=cur?"current time":s.past?"started":s.held?"being booked":"taken";
+          return '<button type="button" data-slot="'+esc(s.id)+'" data-label="'+esc(s.label)+'"'+(ok?'':' disabled title="'+why+'"')+' class="'+(cur?'cur ':'')+(mv.slot===s.id?'on':'')+'" aria-pressed="'+(mv.slot===s.id)+'">'+esc(s.label)+(cur?'<br><small>current</small>':'')+'</button>';
+        }).join("")+'</div>';
+      }).join("");
+      box.innerHTML=html||'<p class="fu-empty">No times on this date.</p>';
+      $$("[data-slot]",box).forEach(function(btn){btn.onclick=function(){mv.slot=btn.getAttribute("data-slot");mv.slotLabel=btn.getAttribute("data-label");$$("[data-slot]",box).forEach(function(x){var on=x===btn;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});sum(b)}});
+    }).catch(function(e){box.innerHTML='<p class="err">Couldn\'t load times: '+esc(e.message)+'</p>'});
+  }
+  function sum(b){
+    var s=$("#mvSum"),go=$("#mvGo"),by=($("#mvBy")||{}).value||"";
+    if(!mv.slot){s.hidden=true;go.disabled=true;return}
+    s.hidden=false;
+    s.innerHTML='Move <b>'+esc(b.ref)+'</b> ('+plural(b.childCount,"child","children")+', '+esc(b.guardianName)+')<br>from <b>'+esc(fmtDay(b.date))+', '+esc(b.slot)+'</b><br>to <b>'+esc(fmtDay(mv.date))+', '+esc(mv.slotLabel)+'</b>';
+    go.disabled=by.trim().length<2;
+    go.textContent=by.trim().length<2?"Type your name to move":"Move booking";
+  }
+  function go(b){
+    var by=$("#mvBy").value.trim(),notify=$("#mvNotify")?$("#mvNotify").checked:true;
+    try{localStorage.setItem(NAME_KEY,by)}catch(e){}
+    $("#mvGo").disabled=true;$("#mvErr").hidden=true;
+    api("/api/admin/bookings/"+encodeURIComponent(b.ref)+"/move",false,{date:mv.date,slotId:mv.slot,by:by,reason:$("#mvWhy").value.trim(),notify:notify})
+      .then(function(r){
+        found=found.map(function(x){return x.ref===b.ref?r.booking:x});openRef=null;mv=null;drawFound();
+        toast(r.emailError?r.emailError:"Moved to "+fmtDay(r.booking.date)+", "+r.booking.slot+(r.emailed?" · family emailed":""));
+        if(role==="owner")load(true);
+      })
+      .catch(function(e){
+        if(e.status===401){signedOut("Your token no longer works.");return}
+        $("#mvErr").textContent=e.message;$("#mvErr").hidden=false;
+        // The slot may have just been taken: refresh the times and let them pick again.
+        mv.slot=null;mv.slotLabel=null;drawSlots(b);sum(b);
+      });
   }
 
   /* ---------- CSV exports (token in a header, so a fetch + download) ---------- */

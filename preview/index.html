@@ -1568,7 +1568,7 @@
   }
   function drawSummary(p){
     var names=S.children.map(function(c){return c.name.trim()}).filter(Boolean).join(", ");
-    var hasPromo=CFG.promos&&Object.keys(CFG.promos).length>0;
+    var hasPromo=!!CFG.promoField||!!(CFG.promos&&Object.keys(CFG.promos).length);
     var chg=function(step,label){return '<button type="button" class="chg" data-goto="'+step+'">Change '+label+'</button>'};
     $("#summaryBox").innerHTML=
       '<div class="srow"><span class="k">Venue</span><span class="v">'+esc(S.location.name)+'<small>'+esc(S.location.sub)+'</small></span></div>'+
@@ -1578,17 +1578,17 @@
       '<div class="srow"><span class="k">Adults</span><span class="v">'+(p.extraAdults?NGN(p.adultsTotal)+'<small>'+p.adultsIncluded+' included + '+p.extraAdults+' × '+NGN(p.extraAdultPrice)+'</small>':'Included<small>up to '+p.adultsIncluded+' parents or guardians</small>')+'</span></div>'+
       giftSummaryRows(p)+
       (p.fee>0?'<div class="srow"><span class="k">Booking fee</span><span class="v">'+NGN(p.fee)+'</span></div>':'')+
-      (p.discount>0?'<div class="srow"><span class="k">Promo '+esc(p.promo)+'</span><span class="v" style="color:var(--green)">−'+NGN(p.discount)+'</span></div>':'')+
+      (p.discount>0?'<div class="srow"><span class="k">'+(p.promoChildPrice?'Partner price':'Promo')+' · '+esc(p.promo)+(p.promoChildPrice?'<small>'+p.kids+' × '+NGN(p.promoChildPrice)+' per child</small>':'')+'</span><span class="v" style="color:var(--green)">−'+NGN(p.discount)+'</span></div>':'')+
       '<div class="total"><span class="k">Total</span><span class="v tnum">'+NGN(p.total)+'</span></div>'+
-      (hasPromo?'<div class="promo"><input class="input" id="promoInput" placeholder="Promo code" value="'+esc(S.promo)+'" autocomplete="off"><button type="button" class="btn btn-ghost" id="promoBtn">Apply</button></div><div id="promoMsg"></div>':'')+
+      (hasPromo?'<div class="promo"><input class="input" id="promoInput" placeholder="Partner or promo code" value="'+esc(S.promo)+'" autocomplete="off"><button type="button" class="btn btn-ghost" id="promoBtn">Apply</button></div><div id="promoMsg"></div>':'')+
       '<div class="pay-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>Secure payment powered by Flutterwave</div>'+
       '<div class="paylogos"><span>Bank transfer</span><span>Card</span><span>USSD</span><span>No hidden charges</span></div>'+
       '<p class="terms-line">By paying you accept our <a href="#terms" class="terms-open">booking terms</a>: tickets can be moved to another date or time slot (subject to availability) but aren\'t refundable; the Santa Experience does not include a gift unless you add a gift package. We use your details only to run your visit — see our <a href="#terms" class="terms-open">privacy notice</a>.</p>';
     $$(".terms-open",$("#summaryBox")).forEach(function(a){a.onclick=function(ev){ev.preventDefault();openTerms()}});
     $$(".chg",$("#summaryBox")).forEach(function(b){if(!b.textContent.trim().replace("Change","").trim())b.textContent="Change";b.onclick=function(){S.quote=null;goto(b.getAttribute("data-goto"))}});
     if(hasPromo){
-      if(S.promo&&!p.promo)$("#promoMsg").innerHTML='<div class="errmsg">That promo code isn\'t valid.</div>';
-      else if(p.promo)$("#promoMsg").innerHTML='<div class="promo-ok">'+ICONS.check+' '+esc(CFG.promos[p.promo]||"Promo applied")+'</div>';
+      if(S.promo&&!p.promo)$("#promoMsg").innerHTML='<div class="errmsg">That code isn\'t valid.</div>';
+      else if(p.promo)$("#promoMsg").innerHTML='<div class="promo-ok">'+ICONS.check+' '+esc(p.promoLabel||(CFG.promos&&CFG.promos[p.promo])||"Code applied")+'</div>';
       $("#promoBtn").onclick=function(){S.promo=$("#promoInput").value.trim().toUpperCase();$("#promoBtn").disabled=true;quote().then(drawSummary).catch(function(e){toast(e.message)}).then(function(){var b=$("#promoBtn");if(b)b.disabled=false;updateActionBar()})};
     }
     updateActionBar();
