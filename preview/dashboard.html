@@ -163,6 +163,12 @@
   .slots button[disabled]{opacity:.38;text-decoration:line-through;cursor:not-allowed}
   .slots button.cur{opacity:.6;text-decoration:none;border-style:dashed}
   .slots button.on{background:rgba(243,194,87,.18);border-color:var(--gold);color:var(--gold-soft)}
+  .kid{display:grid;grid-template-columns:1fr 96px auto;gap:8px;align-items:center;margin-top:8px}
+  .kid .input,.kid select{font-size:16px;padding:12px 14px}
+  .kid select,.mv select.sm{width:100%;background:rgba(255,255,255,.04);border:1.5px solid var(--line);color:var(--snow);border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+  .kid select option{background:#13293b}
+  .done{margin-top:14px;padding:14px;border-radius:12px;background:rgba(243,194,87,.1);border:1px solid rgba(243,194,87,.45);font-size:14.5px;line-height:1.55}
+  .done a{color:var(--gold-soft)}
   .confirm{margin-top:14px;padding:12px;border-radius:12px;background:rgba(73,179,110,.1);border:1px solid rgba(73,179,110,.45);font-size:14px}
   .chk{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14px}
   .chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--gold)}
@@ -213,6 +219,15 @@
       <p class="hint">When a family asks for a different time: find their booking, pick a free date and time, confirm. The family keeps the same ticket and QR code and gets an email with the new time. Price and gifts don't change.</p>
       <div class="find"><input class="input" id="findQ" type="search" placeholder="Booking ref, ticket code, name, phone or email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Find a booking"><button type="button" class="btn btn-primary btn-sm" id="findBtn">Find</button></div>
       <div id="findOut" aria-live="polite"></div>
+    </div>
+
+    <div class="owner-only">
+    <div class="card" id="compCard">
+      <div class="card-h"><h2>Complimentary booking</h2><span class="muted" style="font-size:13px">owner only · no payment</span></div>
+      <p class="hint">Book a free Santa visit for a guest — a bank partner, VIP, staff family or a family we owe a visit. It takes a time slot like any booking and the family gets the normal Golden Ticket email with their QR code. Gift packages aren't included (they can choose toys in store). Revenue isn't affected; the dashboard shows complimentary visits separately.</p>
+      <div class="exports" id="compOpenRow"><button type="button" class="btn btn-primary btn-sm" id="compOpen">Book a complimentary visit</button></div>
+      <div id="compHost"></div>
+    </div>
     </div>
 
     <div class="owner-only">
@@ -393,7 +408,7 @@
     // KPI tiles
     var fillPct=C.season?Math.min(100,T.bookings*100/C.season):0;
     var tiles=[
-      {k:"Revenue",v:NGN(T.revenue),s:"from "+plural(T.bookings,"paid booking"),w:1},
+      {k:"Revenue",v:NGN(T.revenue),s:"from "+plural(T.bookings-(T.complimentaryBookings||0),"paid booking")+(T.complimentaryBookings?" · "+plural(T.complimentaryBookings,"complimentary visit")+" (₦0)":""),w:1},
       {k:"Bookings",v:T.bookings.toLocaleString("en-NG"),s:PCT(T.bookings,C.season)+" of "+C.season.toLocaleString("en-NG")+" slots",m:fillPct},
       {k:"Children",v:T.children.toLocaleString("en-NG"),s:T.bookings?(T.children/T.bookings).toFixed(1)+" per booking · "+plural(T.extraAdults||0,"extra adult"):"–"},
       {k:"Arrived",v:T.arrivedBookings.toLocaleString("en-NG"),s:T.dueBookings?("of "+T.dueBookings+" due so far · "+PCT(T.arrivedBookings,T.dueBookings)):(first?"visits start "+fmtShort(first):"–"),m:T.dueBookings?T.arrivedBookings*100/T.dueBookings:null},
@@ -412,6 +427,7 @@
     var bar='<div class="stack" role="img" aria-label="Revenue split: '+parts.map(function(p){return p.k+" "+NGN(p.v)}).join(", ")+'">'+parts.filter(function(p){return p.v>0}).map(function(p){return '<i tabindex="0" style="flex:'+p.v+' 0 0;background:'+p.c+'" data-tip="<b>'+esc(p.k)+'</b>'+esc(NGN(p.v))+' · '+PCT(p.v,sum)+'"></i>'}).join("")+'</div>';
     var leg='<div class="legend">'+parts.map(function(p){return '<div class="r"><span class="sw" style="background:'+p.c+'"></span><span>'+esc(p.k)+'</span><span class="n">'+NGN(p.v)+'</span><span class="p">'+PCT(p.v,sum)+'</span></div>'}).join("")
       +(T.discount?'<div class="r"><span></span><span>Promo discounts</span><span class="n">−'+NGN(T.discount)+'</span><span class="p"></span></div>':'')
+      +(T.complimentaryBookings?'<div class="r"><span></span><span>Complimentary visits ('+plural(T.complimentaryBookings,"booking")+', '+plural(T.complimentaryChildren,"child","children")+') — not received</span><span class="n">'+NGN(T.complimentaryValue)+'</span><span class="p"></span></div>':'')
       +'<div class="r total"><span></span><span><b>Total received</b></span><span class="n">'+NGN(T.revenue)+'</span><span class="p"></span></div></div>';
     $("#split").innerHTML=bar+leg;
   }
@@ -519,7 +535,7 @@
   function getConf(){
     if(CONF)return Promise.resolve(CONF);
     return Promise.all([fetch(API+"/api/config").then(function(r){return r.json()}),fetch(API+"/api/calendar").then(function(r){return r.json()})])
-      .then(function(a){CONF={dates:(a[0].season&&a[0].season.openDates)||[],cal:(a[1]&&a[1].dates)||{}};return CONF});
+      .then(function(a){CONF={dates:(a[0].season&&a[0].season.openDates)||[],cal:(a[1]&&a[1].dates)||{},maxChildren:a[0].maxChildren||6,maxExtra:(a[0].adults&&a[0].adults.maxExtra)||4,included:(a[0].adults&&a[0].adults.included)||2};return CONF});
   }
   function giftText(c){return !c.gift?"choose in store":c.gift.external?"custom gift":c.gift.name+(c.gift.variantName?" ("+c.gift.variantName+")":"")}
   function find(){
@@ -543,7 +559,7 @@
         '<span>'+esc(b.ref)+' · ticket '+esc(b.ticketCode)+' · '+esc(b.guardianEmail)+'</span>'+
         '<div class="when">'+(b.status==="late_conflict"?'Was booked for ':'')+esc(fmtDay(b.date))+' · '+esc(b.slot)+'</div>'+
         '<span>'+kids+'</span>'+
-        '<span>'+plural(b.childCount,"child","children")+(b.extraAdults?' + '+plural(b.extraAdults,"additional adult"):'')+' · paid '+NGN(b.amountTotal)+(b.promoCode?' with '+esc(b.promoCode):'')+'</span>'+
+        '<span>'+plural(b.childCount,"child","children")+(b.extraAdults?' + '+plural(b.extraAdults,"additional adult"):'')+(b.complimentary?' · complimentary, given by '+esc(b.complimentary.by)+' ('+esc(b.complimentary.reason)+')':' · paid '+NGN(b.amountTotal)+(b.promoCode?' with '+esc(b.promoCode):''))+'</span>'+
         (hist?'<div class="hist">'+hist+'</div>':'')+
         '</div><div>'+state+'<div style="margin-top:8px">'+(b.arrivedAt?'':'<button type="button" class="btn btn-ghost btn-sm" data-move="'+esc(b.ref)+'">'+(b.status==="late_conflict"?'Give a new time':'Change date/time')+'</button>')+'</div></div></div>'+
         (openRef===b.ref?'<div class="mv" id="mvPanel"></div>':'')+'</div>';
@@ -615,6 +631,125 @@
         $("#mvErr").textContent=e.message;$("#mvErr").hidden=false;
         // The slot may have just been taken: refresh the times and let them pick again.
         mv.slot=null;mv.slotLabel=null;drawSlots(b);sum(b);
+      });
+  }
+
+  /* ---------- complimentary booking (owner only) ---------- */
+  var cp=null;
+  function cpNew(){return {date:null,slot:null,slotLabel:null,kids:[{name:"",age:""}],adults:0,value:null}}
+  $("#compOpen").onclick=function(){cp=cpNew();$("#compOpenRow").hidden=true;drawComp()};
+  function cpClose(){cp=null;$("#compHost").innerHTML="";$("#compOpenRow").hidden=false}
+  function drawComp(){
+    var host=$("#compHost");host.innerHTML='<p class="fu-empty">Loading dates…</p>';
+    CONF=null;
+    getConf().then(function(c){
+      var today=isoOf(new Date()),dates=c.dates.filter(function(d){return d>=today});
+      if(!dates.length){host.innerHTML='<p class="fu-empty">No open dates left this season.</p>';return}
+      if(!cp.date||dates.indexOf(cp.date)<0)cp.date=dates[0];
+      var name="";try{name=localStorage.getItem(NAME_KEY)||""}catch(e){}
+      host.innerHTML='<div class="mv">'+
+        '<div class="field" style="margin-top:0"><label for="cpDate">Date</label><select id="cpDate">'+dates.map(function(d){var x=c.cal[d]||{};return '<option value="'+d+'"'+(d===cp.date?' selected':'')+'>'+esc(fmtDay(d))+(x.full?' — fully booked':x.left!=null?' — '+x.left+' free':'')+'</option>'}).join("")+'</select></div>'+
+        '<div id="cpSlots"><p class="fu-empty">Loading times…</p></div>'+
+        '<div class="field"><label>Children <span class="muted" style="font-weight:600">(first name and age, up to '+c.maxChildren+')</span></label><div id="cpKids"></div>'+
+        '<div class="exports" style="margin-top:8px"><button type="button" class="btn btn-ghost btn-sm" id="cpAddKid">Add a child</button></div></div>'+
+        '<div class="field"><label for="cpAdults">Additional adults <span class="muted" style="font-weight:600">('+c.included+' adults come free with every booking)</span></label><select id="cpAdults" class="sm">'+Array.apply(null,{length:c.maxExtra+1}).map(function(_,i){return '<option value="'+i+'"'+(i===cp.adults?' selected':'')+'>'+(i?plural(i,"additional adult"):"None")+'</option>'}).join("")+'</select></div>'+
+        '<div class="row2"><div class="field"><label for="cpGName">Parent / guardian name</label><input class="input" id="cpGName" maxlength="80" autocomplete="off"></div>'+
+        '<div class="field"><label for="cpGPhone">WhatsApp number</label><input class="input" id="cpGPhone" maxlength="30" inputmode="tel" autocomplete="off" placeholder="0810 002 5985"></div></div>'+
+        '<div class="field"><label for="cpGEmail">Email <span class="muted" style="font-weight:600">(the Golden Ticket goes here)</span></label><input class="input" id="cpGEmail" type="email" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:16px;padding:12px 14px"></div>'+
+        '<label class="chk"><input type="checkbox" id="cpConsent"><span>The family agrees to photos being taken during the visit</span></label>'+
+        '<div class="row2"><div class="field"><label for="cpBy">Your name</label><input class="input" id="cpBy" maxlength="60" value="'+esc(name)+'" autocomplete="name"></div>'+
+        '<div class="field"><label for="cpWhy">Why is it complimentary?</label><input class="input" id="cpWhy" maxlength="300" placeholder="e.g. Bank partner guest"></div></div>'+
+        '<div class="confirm" id="cpSum" hidden></div>'+
+        '<div class="err" id="cpErr" hidden></div>'+
+        '<div class="exports"><button type="button" class="btn btn-primary btn-sm" id="cpGo" disabled>Book complimentary visit</button><button type="button" class="btn btn-ghost btn-sm" id="cpCancel">Cancel</button></div>'+
+        '</div>';
+      $("#cpDate").onchange=function(){cp.date=this.value;cp.slot=null;cp.slotLabel=null;cpSlots();cpSum()};
+      $("#cpAdults").onchange=function(){cp.adults=+this.value;cpQuote()};
+      $("#cpAddKid").onclick=function(){if(cp.kids.length<c.maxChildren){cp.kids.push({name:"",age:""});cpKids();cpQuote()}};
+      ["#cpGName","#cpGPhone","#cpGEmail","#cpBy","#cpWhy"].forEach(function(id){$(id).oninput=cpSum});
+      $("#cpCancel").onclick=cpClose;
+      $("#cpGo").onclick=cpGo;
+      cpKids();cpSlots();cpQuote();
+    }).catch(function(e){host.innerHTML='<p class="err">Couldn\'t load dates: '+esc(e.message)+'</p>'});
+  }
+  function cpKids(){
+    var box=$("#cpKids"),ages=[];for(var a=0;a<=12;a++)ages.push(a);
+    box.innerHTML=cp.kids.map(function(k,i){
+      return '<div class="kid"><input class="input" data-kn="'+i+'" maxlength="60" placeholder="Child '+(i+1)+' first name" value="'+esc(k.name)+'" autocomplete="off" aria-label="Child '+(i+1)+' first name">'+
+        '<select data-ka="'+i+'" aria-label="Child '+(i+1)+' age"><option value="">Age</option>'+ages.map(function(a){return '<option value="'+a+'"'+(String(k.age)===String(a)?' selected':'')+'>'+a+'</option>'}).join("")+'</select>'+
+        (cp.kids.length>1?'<button type="button" class="btn btn-ghost btn-sm" data-kx="'+i+'" aria-label="Remove child '+(i+1)+'">Remove</button>':'<span></span>')+'</div>';
+    }).join("");
+    $$("[data-kn]",box).forEach(function(el){el.oninput=function(){cp.kids[+el.getAttribute("data-kn")].name=el.value;cpSum()}});
+    $$("[data-ka]",box).forEach(function(el){el.onchange=function(){cp.kids[+el.getAttribute("data-ka")].age=el.value;cpSum()}});
+    $$("[data-kx]",box).forEach(function(el){el.onclick=function(){cp.kids.splice(+el.getAttribute("data-kx"),1);cpKids();cpQuote()}});
+    $("#cpAddKid").hidden=cp.kids.length>=((CONF&&CONF.maxChildren)||6);
+  }
+  function cpSlots(){
+    var d=cp.date,box=$("#cpSlots");
+    fetch(API+"/api/availability?date="+encodeURIComponent(d)).then(function(r){return r.json()}).then(function(v){
+      if(!cp||cp.date!==d||!$("#cpSlots"))return;
+      var html=(v.blocks||[]).map(function(bl){
+        return '<div class="blk">'+esc(bl.name)+' · '+esc(bl.label)+'</div><div class="slots">'+bl.slots.map(function(s){
+          var ok=!s.past&&s.left>0,why=s.past?"started":s.held?"being booked":"taken";
+          return '<button type="button" data-cs="'+esc(s.id)+'" data-label="'+esc(s.label)+'"'+(ok?'':' disabled title="'+why+'"')+' class="'+(cp.slot===s.id?'on':'')+'" aria-pressed="'+(cp.slot===s.id)+'">'+esc(s.label)+'</button>';
+        }).join("")+'</div>';
+      }).join("");
+      box.innerHTML=html||'<p class="fu-empty">No times on this date.</p>';
+      $$("[data-cs]",box).forEach(function(btn){btn.onclick=function(){cp.slot=btn.getAttribute("data-cs");cp.slotLabel=btn.getAttribute("data-label");$$("[data-cs]",box).forEach(function(x){var on=x===btn;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});cpSum()}});
+    }).catch(function(e){box.innerHTML='<p class="err">Couldn\'t load times: '+esc(e.message)+'</p>'});
+  }
+  // What the visit would cost at normal prices (shown so the owner sees what is being given away).
+  function cpQuote(){
+    var n=cp.kids.length,a=cp.adults;
+    fetch(API+"/api/quote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({children:cp.kids.map(function(k,i){return {name:"Child "+(i+1),age:5}}),extraAdults:a})})
+      .then(function(r){return r.json()}).then(function(q){if(cp&&cp.kids.length===n&&cp.adults===a){cp.value=q.total;cpSum()}}).catch(function(){});
+    cpSum();
+  }
+  function cpVal(id){var el=$(id);return el?el.value.trim():""}
+  function cpProblem(){
+    if(!cp.slot)return "Choose a time";
+    for(var i=0;i<cp.kids.length;i++){if(!cp.kids[i].name.trim())return "Child "+(i+1)+" needs a first name";if(cp.kids[i].age==="")return "Child "+(i+1)+" needs an age"}
+    if(!cpVal("#cpGName"))return "Add the parent's name";
+    if(cpVal("#cpGPhone").replace(/[^\d]/g,"").length<10)return "Add a WhatsApp number";
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cpVal("#cpGEmail")))return "Add the family's email";
+    if(cpVal("#cpBy").length<2)return "Type your name";
+    if(cpVal("#cpWhy").length<3)return "Say why it's complimentary";
+    return null;
+  }
+  function cpSum(){
+    var s=$("#cpSum"),go=$("#cpGo");if(!s||!cp)return;
+    var p=cpProblem();
+    go.disabled=!!p;go.textContent=p||"Book complimentary visit";
+    if(!cp.slot){s.hidden=true;return}
+    s.hidden=false;
+    s.innerHTML='Complimentary visit on <b>'+esc(fmtDay(cp.date))+', '+esc(cp.slotLabel)+'</b><br>'+plural(cp.kids.length,"child","children")+(cp.adults?' + '+plural(cp.adults,"additional adult"):'')+(cpVal("#cpGName")?' · '+esc(cpVal("#cpGName")):'')+
+      '<br>The family pays nothing'+(cp.value!=null?' · normal price would be <b>'+NGN(cp.value)+'</b>':'')+(cpVal("#cpGEmail")?'<br>Golden Ticket emailed to '+esc(cpVal("#cpGEmail")):'');
+  }
+  function cpGo(){
+    if(cpProblem())return;
+    var by=cpVal("#cpBy");try{localStorage.setItem(NAME_KEY,by)}catch(e){}
+    $("#cpGo").disabled=true;$("#cpGo").textContent="Booking…";$("#cpErr").hidden=true;
+    api("/api/admin/complimentary",false,{date:cp.date,slotId:cp.slot,
+      children:cp.kids.map(function(k){return {name:k.name.trim(),age:+k.age}}),extraAdults:cp.adults,
+      guardian:{name:cpVal("#cpGName"),phone:cpVal("#cpGPhone"),email:cpVal("#cpGEmail"),consent:$("#cpConsent").checked},
+      by:by,reason:cpVal("#cpWhy")})
+      .then(function(r){
+        var b=r.booking;
+        $("#compHost").innerHTML='<div class="done"><b>Booked '+esc(b.ref)+'</b> · ticket '+esc(b.ticketCode)+'<br>'+esc(fmtDay(b.date))+', '+esc(b.slot)+' · '+plural(b.childCount,"child","children")+' · '+esc(b.guardianName)+'<br>'+
+          (r.emailError?'<span class="err" style="display:block;margin-top:6px">'+esc(r.emailError)+'</span>':r.emailed?'Golden Ticket emailed to '+esc(b.guardianEmail)+'.':'')+
+          (r.ticketUrl?'<br><a href="'+esc(r.ticketUrl)+'" target="_blank" rel="noopener">Open the ticket</a>':'')+
+          '<div class="exports"><button type="button" class="btn btn-ghost btn-sm" id="cpAnother">Book another</button><button type="button" class="btn btn-ghost btn-sm" id="cpDone">Done</button></div></div>';
+        $("#cpAnother").onclick=function(){cp=cpNew();drawComp()};
+        $("#cpDone").onclick=cpClose;
+        toast("Complimentary visit booked: "+b.ref);
+        load(true);
+      })
+      .catch(function(e){
+        if(e.status===401){signedOut("Your token no longer works.");return}
+        $("#cpErr").textContent=e.message;$("#cpErr").hidden=false;
+        // The slot may have just been taken: refresh the times and let them pick again.
+        if(e.status===409){cp.slot=null;cp.slotLabel=null;cpSlots()}
+        cpSum();
       });
   }
 
