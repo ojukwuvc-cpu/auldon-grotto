@@ -224,7 +224,7 @@
     <div class="owner-only">
     <div class="card" id="compCard">
       <div class="card-h"><h2>Complimentary booking</h2><span class="muted" style="font-size:13px">owner only · no payment</span></div>
-      <p class="hint">Book a free Santa visit for a guest — a bank partner, VIP, staff family or a family we owe a visit. It takes a time slot like any booking and the family gets the normal Golden Ticket email with their QR code. Gift packages aren't included (they can choose toys in store). Revenue isn't affected; the dashboard shows complimentary visits separately.</p>
+      <p class="hint">Book a free Santa visit for a guest — a bank partner, VIP, staff family or a family we owe a visit. It takes a time slot like any booking and the family gets the normal Golden Ticket email with their QR code (or, with no email, you send them the ticket link on WhatsApp). Gift packages aren't included (they can choose toys in store). Revenue isn't affected; the dashboard shows complimentary visits separately.</p>
       <div class="exports" id="compOpenRow"><button type="button" class="btn btn-primary btn-sm" id="compOpen">Book a complimentary visit</button></div>
       <div id="compHost"></div>
     </div>
@@ -656,6 +656,7 @@
         '<div class="row2"><div class="field"><label for="cpGName">Parent / guardian name</label><input class="input" id="cpGName" maxlength="80" autocomplete="off"></div>'+
         '<div class="field"><label for="cpGPhone">WhatsApp number</label><input class="input" id="cpGPhone" maxlength="30" inputmode="tel" autocomplete="off" placeholder="0810 002 5985"></div></div>'+
         '<div class="field"><label for="cpGEmail">Email <span class="muted" style="font-weight:600">(the Golden Ticket goes here)</span></label><input class="input" id="cpGEmail" type="email" maxlength="120" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-size:16px;padding:12px 14px"></div>'+
+        '<p class="muted" style="margin:6px 0 0;font-size:13px">Give a WhatsApp number, an email, or both. With no email, you\'ll get the ticket link to send the family on WhatsApp.</p>'+
         '<label class="chk"><input type="checkbox" id="cpConsent"><span>The family agrees to photos being taken during the visit</span></label>'+
         '<div class="row2"><div class="field"><label for="cpBy">Your name</label><input class="input" id="cpBy" maxlength="60" value="'+esc(name)+'" autocomplete="name"></div>'+
         '<div class="field"><label for="cpWhy">Why is it complimentary?</label><input class="input" id="cpWhy" maxlength="300" placeholder="e.g. Bank partner guest"></div></div>'+
@@ -706,12 +707,16 @@
     cpSum();
   }
   function cpVal(id){var el=$(id);return el?el.value.trim():""}
+  // wa.me link from a Nigerian or international number ("0803…" → 234803…); null if it can't be read.
+  function cpWa(p){var d=String(p||"").replace(/[^\d]/g,"");if(/^0\d{10}$/.test(d))d="234"+d.slice(1);return /^\d{11,14}$/.test(d)?"https://wa.me/"+d:null}
   function cpProblem(){
     if(!cp.slot)return "Choose a time";
     for(var i=0;i<cp.kids.length;i++){if(!cp.kids[i].name.trim())return "Child "+(i+1)+" needs a first name";if(cp.kids[i].age==="")return "Child "+(i+1)+" needs an age"}
     if(!cpVal("#cpGName"))return "Add the parent's name";
-    if(cpVal("#cpGPhone").replace(/[^\d]/g,"").length<10)return "Add a WhatsApp number";
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cpVal("#cpGEmail")))return "Add the family's email";
+    var ph=cpVal("#cpGPhone"),em=cpVal("#cpGEmail");
+    if(!ph&&!em)return "Add a WhatsApp number or an email";
+    if(ph&&!/^\+?\d{10,14}$/.test(ph.replace(/[^\d+]/g,"").replace(/(?!^)\+/g,"")))return "Check the WhatsApp number";
+    if(em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return "Check the email address";
     if(cpVal("#cpBy").length<2)return "Type your name";
     if(cpVal("#cpWhy").length<3)return "Say why it's complimentary";
     return null;
@@ -723,7 +728,7 @@
     if(!cp.slot){s.hidden=true;return}
     s.hidden=false;
     s.innerHTML='Complimentary visit on <b>'+esc(fmtDay(cp.date))+', '+esc(cp.slotLabel)+'</b><br>'+plural(cp.kids.length,"child","children")+(cp.adults?' + '+plural(cp.adults,"additional adult"):'')+(cpVal("#cpGName")?' · '+esc(cpVal("#cpGName")):'')+
-      '<br>The family pays nothing'+(cp.value!=null?' · normal price would be <b>'+NGN(cp.value)+'</b>':'')+(cpVal("#cpGEmail")?'<br>Golden Ticket emailed to '+esc(cpVal("#cpGEmail")):'');
+      '<br>The family pays nothing'+(cp.value!=null?' · normal price would be <b>'+NGN(cp.value)+'</b>':'')+(cpVal("#cpGEmail")?'<br>Golden Ticket emailed to '+esc(cpVal("#cpGEmail")):cpVal("#cpGPhone")?'<br>No email · you\'ll get the ticket link to send on WhatsApp':'');
   }
   function cpGo(){
     if(cpProblem())return;
@@ -737,8 +742,12 @@
         var b=r.booking;
         $("#compHost").innerHTML='<div class="done"><b>Booked '+esc(b.ref)+'</b> · ticket '+esc(b.ticketCode)+'<br>'+esc(fmtDay(b.date))+', '+esc(b.slot)+' · '+plural(b.childCount,"child","children")+' · '+esc(b.guardianName)+'<br>'+
           (r.emailError?'<span class="err" style="display:block;margin-top:6px">'+esc(r.emailError)+'</span>':r.emailed?'Golden Ticket emailed to '+esc(b.guardianEmail)+'.':'')+
+          (!b.guardianEmail&&r.ticketUrl?'<b>No email given — send the family their ticket on WhatsApp'+(b.guardianPhone?' ('+esc(b.guardianPhone)+')':'')+'.</b>':'')+
           (r.ticketUrl?'<br><a href="'+esc(r.ticketUrl)+'" target="_blank" rel="noopener">Open the ticket</a>':'')+
+          (!b.guardianEmail&&r.ticketUrl?' · <a href="#" id="cpCopy">Copy ticket link</a>'+(cpWa(b.guardianPhone)?' · <a href="'+esc(cpWa(b.guardianPhone)+"?text="+encodeURIComponent("Your complimentary Auldon Toys Santa Grotto visit is booked for "+fmtDay(b.date)+", "+b.slot+". Booking "+b.ref+". Show this ticket at the door: "+r.ticketUrl))+'" target="_blank" rel="noopener">Send on WhatsApp</a>':''):'')+
           '<div class="exports"><button type="button" class="btn btn-ghost btn-sm" id="cpAnother">Book another</button><button type="button" class="btn btn-ghost btn-sm" id="cpDone">Done</button></div></div>';
+        if($("#cpCopy"))$("#cpCopy").onclick=function(ev){ev.preventDefault();
+          (navigator.clipboard?navigator.clipboard.writeText(r.ticketUrl):Promise.reject()).then(function(){toast("Ticket link copied")},function(){window.prompt("Copy the ticket link:",r.ticketUrl)})};
         $("#cpAnother").onclick=function(){cp=cpNew();drawComp()};
         $("#cpDone").onclick=cpClose;
         toast("Complimentary visit booked: "+b.ref);
